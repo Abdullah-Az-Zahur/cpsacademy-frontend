@@ -30,10 +30,11 @@ const CourseCard: React.FC<CourseCardProps> = ({ course }) => {
       {imageUrl && (
         <div className="relative h-48 w-full">
           <Image
-            src={`${process.env.NEXT_PUBLIC_STRAPI_URL}${imageUrl}`}
+            src={imageUrl}
             alt={course.title || "Course Cover"}
             fill
             className="object-cover"
+            unoptimized
           />
         </div>
       )}

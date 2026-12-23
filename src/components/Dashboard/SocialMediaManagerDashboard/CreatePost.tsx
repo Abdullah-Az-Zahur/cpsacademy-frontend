@@ -1,6 +1,4 @@
 "use client";
-import { useAuth } from "@/lib/auth";
-import { createPost, uploadImageAxios } from "@/lib/strapi";
 import React, { useState } from "react";
 
 type TextNode = { type: "text"; text: string };
@@ -11,15 +9,10 @@ function CreatePost({
 }: {
   openCreateInitially?: boolean;
 }) {
-  const { user } = useAuth();
-  const jwt =
-    user?.jwt ??
-    (typeof window !== "undefined" ? localStorage.getItem("jwt") : null);
-
   const [open, setOpen] = useState(openCreateInitially);
   const [title, setTitle] = useState("");
   const [text, setText] = useState("");
-  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imageUrl, setImageUrl] = useState("");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -29,35 +22,20 @@ function CreatePost({
     setMessage(null);
 
     try {
-      let mediaId: number | null = null;
-
-      if (imageFile) {
-        const uploaded: unknown = await uploadImageAxios(
-          imageFile,
-          jwt ?? undefined
-        );
-
-        if (
-          uploaded &&
-          typeof (uploaded as Record<string, unknown>).id === "number"
-        ) {
-          mediaId = (uploaded as Record<string, number>).id;
-        }
-      }
-
       const contentBlocks = buildContentFromText(text);
-
-      const created = await createPost(
-        { title, contentBlocks, mediaId },
-        jwt ?? undefined
-      );
+      const response = await fetch("/api/posts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, content: contentBlocks, imageUrl }),
+      });
+      const result = (await response.json()) as { error?: string };
+      if (!response.ok) throw new Error(result.error || "Post creation failed");
 
       setMessage("Post created successfully!");
       setTitle("");
       setText("");
-      setImageFile(null);
+      setImageUrl("");
       setOpen(false);
-      console.log("Created post:", created);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
       console.error(err);
@@ -106,6 +84,17 @@ function CreatePost({
                   className="mt-1 block w-full border p-2 h-40"
                   placeholder="Write your post here. Use double-newline for paragraphs."
                   required
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium">Image URL (optional)</label>
+                <input
+                  type="url"
+                  value={imageUrl}
+                  onChange={(e) => setImageUrl(e.target.value)}
+                  className="mt-1 block w-full border p-2"
+                  placeholder="https://example.com/image.jpg"
                 />
               </div>
 

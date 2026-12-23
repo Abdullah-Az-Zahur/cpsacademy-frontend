@@ -11,9 +11,8 @@ const SocialPosts: React.FC = () => {
   useEffect(() => {
     const fetchPosts = async () => {
       try {
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_STRAPI_URL}/api/posts?populate=*&sort=createdAt:desc`
-        );
+        const res = await fetch("/api/posts");
+        if (!res.ok) throw new Error("Unable to load posts");
         const data = await res.json();
        
         const sortedPosts = (data.data || []).sort(

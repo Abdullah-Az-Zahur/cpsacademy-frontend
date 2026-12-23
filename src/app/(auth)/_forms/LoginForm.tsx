@@ -13,7 +13,7 @@ import { useRouter } from "next/navigation";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { loginUser } from "@/lib/strapi";
+import { signIn } from "next-auth/react";
 
 function LoginForm() {
   const router = useRouter();
@@ -30,34 +30,15 @@ function LoginForm() {
       setError("Email and password are required.");
       return;
     }
-    if (password.length < 6) {
-      setError("Password must be at least 6 characters.");
-      return;
-    }
-
     setLoading(true);
 
     try {
-      
-      const resp = await loginUser(email, password);
-
-     
-      const user = (resp as Record<string, unknown>)["user"] ?? null;
-      const jwt = String((resp as Record<string, unknown>)["jwt"] ?? "");
-
-      if (!jwt) {
-        throw new Error("Login response did not include a valid token.");
-      }
-
-     
-      try {
-        localStorage.setItem("user", JSON.stringify(user));
-      } catch {
-       
-      }
-      localStorage.setItem("jwt", jwt);
-
-     
+      const result = await signIn("credentials", {
+        redirect: false,
+        email,
+        password,
+      });
+      if (!result?.ok) throw new Error("Invalid email or password.");
       router.push("/dashboard");
     } catch (err: unknown) {
       if (err instanceof Error) {

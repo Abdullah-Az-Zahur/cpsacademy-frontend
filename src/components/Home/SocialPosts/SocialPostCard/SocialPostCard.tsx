@@ -26,10 +26,11 @@ const SocialPostCard: React.FC<SocialPostCardProps> = ({ post }) => {
       {imageUrl && (
         <div className="relative h-56 w-full">
           <Image
-            src={`${process.env.NEXT_PUBLIC_STRAPI_URL}${imageUrl}`}
+            src={imageUrl}
             alt={post.title || "Post image"}
             fill
             className="object-cover"
+            unoptimized
           />
         </div>
       )}

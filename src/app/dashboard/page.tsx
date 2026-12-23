@@ -4,7 +4,7 @@ import React from "react";
 import { useAuth } from "@/lib/auth";
 
 export default function DashboardPage() {
-  const { user, loading } = useAuth();
+  const { user, loading } = useAuth(true);
 
   if (loading) return <div>Loading...</div>;
   return (

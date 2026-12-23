@@ -1,42 +1,33 @@
 "use client";
 
-import { User } from "@/types/user";
+import type { User } from "@/types/user";
+import { signOut, useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 export function logout() {
-  if (typeof window === "undefined") return;
-  localStorage.removeItem("user");
-  localStorage.removeItem("jwt");
-  window.location.href = "/login";
+  void signOut({ callbackUrl: "/login" });
 }
 
-export function getUser(): User | null {
-  if (typeof window === "undefined") return null;
-  const stored = localStorage.getItem("user");
-  return stored ? (JSON.parse(stored) as User) : null;
-}
-
-export function getJwt(): string | null {
-  if (typeof window === "undefined") return null;
-  return localStorage.getItem("jwt");
-}
-
-// Hook to use in client components/layouts
-export function useAuth(redirectToLogin = true) {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+export function useAuth(redirectToLogin = false) {
+  const { data: session, status } = useSession();
   const router = useRouter();
 
   useEffect(() => {
-    const u = getUser();
-    setUser(u);
-    setLoading(false);
-
-    if (!u && redirectToLogin) {
-      router.replace("/");
+    if (status === "unauthenticated" && redirectToLogin) {
+      router.replace("/login");
     }
-  }, [redirectToLogin, router]);
+  }, [redirectToLogin, router, status]);
 
-  return { user, loading, setUser, setLoading };
+  const user: User | null = session?.user
+    ? {
+        id: session.user.id,
+        email: session.user.email,
+        name: session.user.name ?? undefined,
+        username: session.user.name ?? undefined,
+        role: session.user.role ?? null,
+      }
+    : null;
+
+  return { user, loading: status === "loading" };
 }

@@ -10,9 +10,10 @@ import CategoryFilter from "@/components/common/CategoryFilter/CategoryFilter";
 const ModuleList: React.FC = () => {
   const [modules, setModules] = useState<ModuleItem[]>([]);
   const [selectedCourse, setSelectedCourse] = useState<string>("all");
-  const { user, loading, setLoading } = useAuth();
+  const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
 
-  type StrapiCollection<T> = {
+  type ApiCollection<T> = {
     data: T[];
     meta?: unknown;
   };
@@ -21,12 +22,10 @@ const ModuleList: React.FC = () => {
     const ac = new AbortController();
     async function fetchModules() {
       try {
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_STRAPI_URL}/api/modules?populate=classes`,
-          { signal: ac.signal }
-        );
+        const res = await fetch("/api/modules", { signal: ac.signal });
+        if (!res.ok) throw new Error("Unable to load modules");
 
-        const json = (await res.json()) as StrapiCollection<ModuleItem>;
+        const json = (await res.json()) as ApiCollection<ModuleItem>;
         const items: ModuleItem[] = Array.isArray(json.data) ? json.data : [];
 
         items.sort(
@@ -46,13 +45,13 @@ const ModuleList: React.FC = () => {
 
         setModules([]);
       } finally {
-        if (typeof setLoading === "function") setLoading(false);
+        setLoading(false);
       }
     }
 
     fetchModules();
     return () => ac.abort();
-  }, [setLoading]);
+  }, []);
 
   const allCourses = useMemo(() => {
     const s = new Set<string>();

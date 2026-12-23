@@ -11,9 +11,8 @@ const CourseList: React.FC = () => {
   useEffect(() => {
     const fetchCourses = async () => {
       try {
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_STRAPI_URL}/api/courses?populate=*`
-        );
+        const res = await fetch("/api/courses");
+        if (!res.ok) throw new Error("Unable to load courses");
         const data = await res.json();
         // Sort latest courses first
         const sortedCourses = (data.data || []).sort(

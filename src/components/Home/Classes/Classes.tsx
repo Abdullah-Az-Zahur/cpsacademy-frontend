@@ -10,15 +10,14 @@ import Link from "next/link";
 const Classes: React.FC = () => {
   const [classes, setClasses] = useState<ClassItem[]>([]);
   const [selectedModule, setSelectedModule] = useState("all");
-
-  const { user, loading, setLoading } = useAuth();
+  const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
 
   useEffect(() => {
     const fetchClasses = async () => {
       try {
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_STRAPI_URL}/api/classes?populate=*`
-        );
+        const res = await fetch("/api/classes");
+        if (!res.ok) throw new Error("Unable to load classes");
         const data = await res.json();
         setClasses(data.data || []);
       } catch (error) {
@@ -29,7 +28,7 @@ const Classes: React.FC = () => {
       }
     };
     fetchClasses();
-  }, [setLoading]);
+  }, []);
 
   const allModules = useMemo(() => {
     const modulesSet = new Set<string>();

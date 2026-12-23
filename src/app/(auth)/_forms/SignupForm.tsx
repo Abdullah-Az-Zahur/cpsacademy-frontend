@@ -14,13 +14,10 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { loginUser, registerUser } from "@/lib/strapi";
 
 const ROLE_OPTIONS = [
   { label: "Normal User", value: "normal_user" },
   { label: "Student", value: "student" },
-  { label: "Developer", value: "developer" },
-  { label: "Social Media Manager", value: "social_media_manager" },
 ];
 
 function SignupForm() {
@@ -40,8 +37,8 @@ function SignupForm() {
       setError("Email and password are required.");
       return;
     }
-    if (password.length < 6) {
-      setError("Password must be at least 6 characters.");
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters.");
       return;
     }
     const safeUsername = username.trim() || email.split("@")[0];
@@ -49,8 +46,18 @@ function SignupForm() {
     setLoading(true);
 
     try {
-      // registerUser should send roleType in the payload
-      await registerUser(email, password, safeUsername, roleType);
+      const response = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email,
+          password,
+          username: safeUsername,
+          role: roleType,
+        }),
+      });
+      const data = (await response.json()) as { error?: string };
+      if (!response.ok) throw new Error(data.error || "Registration failed.");
 
       const result = await signIn("credentials", {
         redirect: false,
@@ -58,29 +65,8 @@ function SignupForm() {
         password,
       });
 
-      const resp = await loginUser(email, password);
-      const user = (resp as Record<string, unknown>)["user"] ?? null;
-      const jwt = String((resp as Record<string, unknown>)["jwt"] ?? "");
-
-      if (!jwt) {
-        throw new Error("Login response did not include a valid token.");
-      }
-
-      try {
-        localStorage.setItem("user", JSON.stringify(user));
-      } catch {
-        
-      }
-      localStorage.setItem("jwt", jwt);
-
-      if (result?.ok) {
-        router.push("/");
-      } else {
-        setError(
-          "Registered but automatic login failed. Please login manually."
-        );
-        router.push("/");
-      }
+      if (!result?.ok) throw new Error("Account created. Please sign in.");
+      router.push("/dashboard");
     } catch (err: unknown) {
       if (err instanceof Error) {
         setError(err.message);
@@ -91,7 +77,6 @@ function SignupForm() {
       setLoading(false);
     }
 
-    console.log(email, password, username, roleType);
   }
 
   return (
@@ -165,6 +150,9 @@ function SignupForm() {
                   </option>
                 ))}
               </select>
+              <p className="text-xs text-gray-500">
+                Staff roles are assigned by an administrator.
+              </p>
             </div>
           </CardContent>
 

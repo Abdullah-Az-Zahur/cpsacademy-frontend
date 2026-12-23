@@ -4,7 +4,7 @@ import { useAuth } from "@/lib/auth";
 import RoleDashboard from "@/components/Dashboard/RoleDashboard";
 
 export default function DashboardLayout() {
-  const { user, loading } = useAuth();
+  const { user, loading } = useAuth(true);
 
   if (loading) return <div>Loading...</div>;
   if (!user || !user.role) return <div>Please login</div>;
@@ -16,7 +16,6 @@ export default function DashboardLayout() {
     username: user.username ?? undefined,
     name: user.name ?? undefined,
     role: user.role!,
-    jwt: user.jwt ?? undefined,
   };
 
   return <RoleDashboard role={normalizedUser.role} user={normalizedUser} />;

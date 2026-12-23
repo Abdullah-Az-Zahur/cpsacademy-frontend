@@ -1,36 +1,66 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CPS Academy
 
-## Getting Started
+Responsive Next.js learning platform with a MongoDB-backed API, role-based access, course content, and social posts.
 
-First, run the development server:
+## Local setup
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+1. Install Node.js 20+ and run `npm install`.
+2. Create a MongoDB database (MongoDB Atlas or a local MongoDB instance).
+3. Copy `.env.example` to `.env.local` and fill in the values:
+
+   | Variable | Purpose |
+   | --- | --- |
+   | `MONGODB_URI` | MongoDB connection string for the application database |
+   | `NEXTAUTH_URL` | Application origin; use `http://localhost:3000` locally |
+   | `NEXTAUTH_SECRET` | Random secret used to sign secure authentication cookies |
+
+   Generate a secret with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
+4. Run `npm run dev`, then open `http://localhost:3000`.
+5. Check backend/database connectivity at `http://localhost:3000/api/health`.
+
+Never commit `.env.local` or share its secret values. For Vercel, add the same variables under the project's Environment Variables settings and set `NEXTAUTH_URL` to the deployed site origin. Configure MongoDB network access for the deployment environment.
+
+## Authentication and roles
+
+Registration and login use MongoDB and bcrypt-hashed passwords. NextAuth keeps the session in a signed, HttpOnly cookie; access tokens and passwords are not stored in browser local storage.
+
+Public registration supports `normal_user` and `student`. Staff roles (`developer` and `social_media_manager`) must be assigned by an administrator directly in MongoDB after the user registers. For example, in MongoDB Shell:
+
+```javascript
+db.users.updateOne(
+  { email: "developer@example.com" },
+  { $set: { role: "developer" } }
+);
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Use `social_media_manager` for the social publishing role. Do not expose database credentials or grant users direct database access.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## API
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+All endpoints are same-origin Next.js route handlers and use JSON. Collection responses use `{ "data": [...] }`; created records use `{ "data": {...} }`.
 
-## Learn More
+| Endpoint | Access | Operations |
+| --- | --- | --- |
+| `/api/auth/register` | Public; normal user or student | `POST` |
+| `/api/auth/[...nextauth]` | Public | NextAuth login/session |
+| `/api/courses` | Public read; developer write | `GET`, developer `POST` |
+| `/api/courses/:id` | Developer | `PATCH`, `DELETE` |
+| `/api/modules` | Developer | `GET`, `POST` |
+| `/api/modules/:id` | Developer | `PATCH`, `DELETE` |
+| `/api/classes` | Student or developer read; developer write | `GET`, developer `POST` |
+| `/api/classes/:id` | Developer | `PATCH`, `DELETE` |
+| `/api/posts` | Public read; social media manager write | `GET`, social media manager `POST` |
+| `/api/posts/:id` | Social media manager | `PATCH`, `DELETE` |
+| `/api/health` | Public | `GET` |
 
-To learn more about Next.js, take a look at the following resources:
+Create content using the collection `POST` endpoints after signing in with the required role. Course fields include `title`, unique `slug`, `level`, `shortDescription`, and `coverImage`; modules reference a course ObjectId; classes reference a module ObjectId. Posts accept a `title`, rich-text `content` blocks, and an optional public `imageUrl`. Uploaded files are not stored by this backend; use an image hosting service and provide its public URL.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The database starts empty. Existing Strapi content must be exported/imported into the MongoDB collections before it appears in the application.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Checks
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run lint
+npx tsc --noEmit
+npm run build
+```
