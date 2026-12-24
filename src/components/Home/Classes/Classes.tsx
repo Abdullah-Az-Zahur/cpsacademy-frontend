@@ -12,14 +12,16 @@ const Classes: React.FC = () => {
   const [selectedModule, setSelectedModule] = useState("all");
   const [loading, setLoading] = useState(true);
   const { user } = useAuth();
+  const [lockedCount, setLockedCount] = useState(0);
 
   useEffect(() => {
     const fetchClasses = async () => {
       try {
         const res = await fetch("/api/classes");
         if (!res.ok) throw new Error("Unable to load classes");
-        const data = await res.json();
+        const data = (await res.json()) as { data?: ClassItem[]; lockedCount?: number };
         setClasses(data.data || []);
+        setLockedCount(data.lockedCount ?? 0);
       } catch (error) {
         console.error("Error fetching classes:", error);
         setClasses([]);
@@ -45,26 +47,21 @@ const Classes: React.FC = () => {
     return <div className="text-center py-12">Loading classes...</div>;
   }
 
-  if (!user || (user.role !== "student" && user.role !== "developer")) {
-    return (
-      <div className="text-center py-12">
-        <p className="text-lg font-medium mb-4">
-          Please login as a <span className="font-bold">student</span> to view
-          classes.
-        </p>
-        <Link
-          href="/login"
-          className="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition"
-        >
-          Login
-        </Link>
-      </div>
-    );
-  }
-
   if (classes.length === 0) {
     return (
       <section className="px-4 py-12 container mx-auto">
+        {lockedCount > 0 && (
+          <div className="mb-8 rounded-lg bg-blue-50 p-5 text-center">
+            <p className="font-medium">{lockedCount} full class{lockedCount === 1 ? "" : "es"} available for students.</p>
+            {user ? (
+              <p className="mt-2 text-sm">Ask an admin to assign the Student role for full access.</p>
+            ) : (
+              <Link href="/signup" className="mt-2 inline-block text-blue-700 underline">
+                Sign up and choose Student
+              </Link>
+            )}
+          </div>
+        )}
         <div className="text-center py-20">
           <div className="mb-6">
             <svg
@@ -99,8 +96,21 @@ const Classes: React.FC = () => {
         All Classes
       </h3>
       <p className="text-muted-foreground text-center mb-8">
-        Learn from our curated classes and grow your skills
+        Preview public lessons, or sign in as a student to access the full library.
       </p>
+
+      {lockedCount > 0 && user?.role !== "student" && user?.role !== "developer" && user?.role !== "admin" && (
+        <div className="mb-8 rounded-lg bg-blue-50 p-5 text-center">
+          <p className="font-medium">{lockedCount} full class{lockedCount === 1 ? "" : "es"} available for students.</p>
+          {user ? (
+            <p className="mt-2 text-sm">Ask an admin to assign the Student role for full access.</p>
+          ) : (
+            <Link href="/signup" className="mt-2 inline-block text-blue-700 underline">
+              Sign up and choose Student
+            </Link>
+          )}
+        </div>
+      )}
 
       <CategoryFilter
         categories={allModules}

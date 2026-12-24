@@ -9,6 +9,9 @@ import { Props, Role } from "@/types/user";
 const CreatePost = dynamic(
   () => import("@/components/Dashboard/SocialMediaManagerDashboard/CreatePost")
 );
+const PostsManager = dynamic(
+  () => import("@/components/Dashboard/SocialMediaManagerDashboard/PostsManager")
+);
 const SMMOverview = dynamic(
   () => import("@/components/Dashboard/SocialMediaManagerDashboard/SMMOverview")
 );
@@ -30,7 +33,24 @@ const StudentOverview = dynamic(
 const UserOverview = dynamic(
   () => import("@/components/Dashboard/NormalUserDashboard/UserOverview")
 );
-
+const ClassManager = dynamic(
+  () => import("@/components/Dashboard/DeveloperDashboard/ClassManager")
+);
+const CourseModuleManager = dynamic(
+  () => import("@/components/Dashboard/DeveloperDashboard/CourseModuleManager")
+);
+const UserManagement = dynamic(
+  () => import("@/components/Dashboard/AdminDashboard/UserManagement")
+);
+const PasswordResetRequests = dynamic(
+  () => import("@/components/Dashboard/AdminDashboard/PasswordResetRequests")
+);
+const AccessRequests = dynamic(
+  () => import("@/components/Dashboard/AdminDashboard/AccessRequests")
+);
+const PasswordSettings = dynamic(
+  () => import("@/components/Dashboard/Account/PasswordSettings")
+);
 
 type MenuItemWithComponent = {
   id: string;
@@ -42,11 +62,16 @@ const menus: Record<Role, MenuItemWithComponent[]> = {
   social_media_manager: [
     { id: "smmOverview", label: "Overview", Component: SMMOverview },
     { id: "createPost", label: "Create Post", Component: CreatePost },
+    { id: "posts", label: "Manage Posts", Component: PostsManager },
+    { id: "password", label: "Change Password", Component: PasswordSettings },
   ],
   developer: [
     { id: "devconsole", label: "Dev Console", Component: DevConsole },
+    { id: "content", label: "Courses & Modules", Component: CourseModuleManager },
+    { id: "classes", label: "Manage Classes", Component: ClassManager },
     { id: "projects", label: "Projects", Component: Projects },
     { id: "tools", label: "Tools", Component: Tools },
+    { id: "password", label: "Change Password", Component: PasswordSettings },
   ],
   student: [
     { id: "courses", label: "Courses", Component: StudentCourses },
@@ -55,10 +80,22 @@ const menus: Record<Role, MenuItemWithComponent[]> = {
       label: "StudentOverview",
       Component: StudentOverview,
     },
+    { id: "password", label: "Change Password", Component: PasswordSettings },
   ],
   normal_user: [
     { id: "userOverview", label: "UserOverview", Component: UserOverview },
     { id: "tools", label: "Tools", Component: Tools },
+    { id: "password", label: "Change Password", Component: PasswordSettings },
+  ],
+  admin: [
+    { id: "users", label: "Users & Roles", Component: UserManagement },
+    { id: "accessRequests", label: "Access Requests", Component: AccessRequests },
+    { id: "resetRequests", label: "Password Requests", Component: PasswordResetRequests },
+    { id: "content", label: "Courses & Modules", Component: CourseModuleManager },
+    { id: "classes", label: "Manage Classes", Component: ClassManager },
+    { id: "createPost", label: "Create Post", Component: CreatePost },
+    { id: "posts", label: "Manage Posts", Component: PostsManager },
+    { id: "password", label: "Change Password", Component: PasswordSettings },
   ],
 };
 

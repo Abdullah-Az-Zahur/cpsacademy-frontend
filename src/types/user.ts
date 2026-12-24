@@ -2,7 +2,8 @@ export type Role =
   | "normal_user"
   | "student"
   | "developer"
-  | "social_media_manager";
+  | "social_media_manager"
+  | "admin";
 
 export type Props = {
   role: Role;

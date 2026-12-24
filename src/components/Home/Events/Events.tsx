@@ -24,15 +24,16 @@ const Events = () => {
             Cultivate your most empowered{" "}
             <span className="text-primary">mindset</span>
           </p>
-          <button className="mt-4">
-            <button className="flex gap-2 items-center text-sm sm:text-base hover:gap-3 transition-all duration-300">
-              View all events{" "}
-              <ArrowRight className="bg-primary text-white rounded-full w-5 h-5 sm:w-6 sm:h-6 p-1" />{" "}
-            </button>
-          </button>
+          <a
+            href="#events-list"
+            className="mt-4 inline-flex items-center gap-2 text-sm transition-all duration-300 hover:gap-3 sm:text-base"
+          >
+            View all events
+            <ArrowRight className="h-5 w-5 rounded-full bg-primary p-1 text-white sm:h-6 sm:w-6" />
+          </a>
         </div>
 
-        <div className="lg:w-1/2 w-full max-w-4xl mx-auto">
+        <div id="events-list" className="scroll-mt-24 lg:w-1/2 w-full max-w-4xl mx-auto">
           <Swiper
             modules={[Pagination, Autoplay]}
             pagination={{
@@ -59,7 +60,7 @@ const Events = () => {
             }}
             className="rounded-2xl"
           >
-            {events.map((event) => (
+            {events.map((event, index) => (
               <SwiperSlide key={event.id}>
                 <motion.div
                   className="p-1"
@@ -72,6 +73,7 @@ const Events = () => {
                     location={event.location}
                     description={event.description}
                     image={event.image}
+                    priority={index === 0}
                   />
                 </motion.div>
               </SwiperSlide>

@@ -2,25 +2,54 @@ import mongoose from "mongoose";
 import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 import { authOptions } from "@/lib/auth-options";
+import { connectToDatabase } from "@/lib/mongodb";
+import { UserModel } from "@/lib/models";
 import type { Role } from "@/types/user";
 
-export async function requireRole(allowedRoles: Role[]) {
+export async function getCurrentUser() {
   const session = await getServerSession(authOptions);
-  if (!session?.user?.id || !session.user.role) {
+  if (!session?.user?.id) return null;
+
+  await connectToDatabase();
+  const user = await UserModel.findById(session.user.id)
+    .select("email username role")
+    .lean();
+  if (!user) return null;
+
+  return {
+    id: String(user._id),
+    email: user.email,
+    name: user.username,
+    role: user.role as Role,
+  };
+}
+
+export async function requireRole(allowedRoles: Role[]) {
+  let user: Awaited<ReturnType<typeof getCurrentUser>>;
+  try {
+    user = await getCurrentUser();
+  } catch (error: unknown) {
+    console.error("Could not verify the current user:", error);
+    return {
+      user: null,
+      response: NextResponse.json({ error: "Authentication service unavailable" }, { status: 503 }),
+    };
+  }
+  if (!user) {
     return {
       user: null,
       response: NextResponse.json({ error: "Authentication required" }, { status: 401 }),
     };
   }
 
-  if (!allowedRoles.includes(session.user.role as Role)) {
+  if (!allowedRoles.includes(user.role)) {
     return {
       user: null,
       response: NextResponse.json({ error: "You do not have permission" }, { status: 403 }),
     };
   }
 
-  return { user: session.user, response: null };
+  return { user, response: null };
 }
 
 export function serialize<T>(value: T): T {

@@ -7,7 +7,7 @@ import { errorResponse, readJsonObject, requireRole, serialize } from "@/lib/api
 type Context = { params: Promise<{ id: string }> };
 
 export async function PATCH(request: Request, { params }: Context) {
-  const auth = await requireRole(["developer"]);
+  const auth = await requireRole(["developer", "admin"]);
   if (auth.response) return auth.response;
   try {
     const { id } = await params;
@@ -29,7 +29,7 @@ export async function PATCH(request: Request, { params }: Context) {
 }
 
 export async function DELETE(_request: Request, { params }: Context) {
-  const auth = await requireRole(["developer"]);
+  const auth = await requireRole(["developer", "admin"]);
   if (auth.response) return auth.response;
   try {
     const { id } = await params;

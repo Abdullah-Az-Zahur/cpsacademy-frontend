@@ -13,8 +13,32 @@ function CreatePost({
   const [title, setTitle] = useState("");
   const [text, setText] = useState("");
   const [imageUrl, setImageUrl] = useState("");
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+
+  async function handleImageUpload(file: File | undefined) {
+    if (!file) return;
+    setUploadingImage(true);
+    setImageUrl("");
+    setMessage(null);
+
+    try {
+      const formData = new FormData();
+      formData.set("file", file);
+      const response = await fetch("/api/upload", { method: "POST", body: formData });
+      const result = (await response.json()) as { url?: string; error?: string };
+      if (!response.ok || !result.url) {
+        throw new Error(result.error || "Image upload failed");
+      }
+      setImageUrl(result.url);
+      setMessage("Image uploaded successfully.");
+    } catch (err: unknown) {
+      setMessage(err instanceof Error ? err.message : "Image upload failed");
+    } finally {
+      setUploadingImage(false);
+    }
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -88,6 +112,21 @@ function CreatePost({
               </div>
 
               <div>
+                <label className="block text-sm font-medium">Upload image (JPEG, PNG, WebP, GIF; max 5 MB)</label>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  disabled={uploadingImage || loading}
+                  onChange={(e) => {
+                    void handleImageUpload(e.target.files?.[0]);
+                    e.target.value = "";
+                  }}
+                  className="mt-1 block w-full border p-2"
+                />
+                {uploadingImage && <p className="mt-1 text-sm">Uploading image...</p>}
+              </div>
+
+              <div>
                 <label className="block text-sm font-medium">Image URL (optional)</label>
                 <input
                   type="url"
@@ -95,13 +134,14 @@ function CreatePost({
                   onChange={(e) => setImageUrl(e.target.value)}
                   className="mt-1 block w-full border p-2"
                   placeholder="https://example.com/image.jpg"
+                  disabled={uploadingImage || loading}
                 />
               </div>
 
               <div className="flex items-center gap-2">
                 <button
                   type="submit"
-                  disabled={loading}
+                  disabled={loading || uploadingImage}
                   className="rounded bg-green-600 text-white px-4 py-2"
                 >
                   {loading ? "Posting..." : "Post"}
