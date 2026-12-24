@@ -6,6 +6,7 @@ const roles: Role[] = [
   "student",
   "developer",
   "social_media_manager",
+  "admin",
 ];
 
 const userSchema = new Schema(
@@ -44,6 +45,7 @@ const classSchema = new Schema(
     videoUrl: { type: String, trim: true, maxlength: 2048 },
     duration: { type: Number, min: 0 },
     recordAvailable: { type: Boolean, default: false },
+    isPublic: { type: Boolean, default: false },
     resources: { type: Schema.Types.Mixed, default: null },
     module: { type: Schema.Types.ObjectId, ref: "Module", required: true },
   },

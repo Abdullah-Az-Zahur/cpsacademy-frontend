@@ -7,6 +7,7 @@ export interface ClassItem {
   videoUrl?: string;
   duration?: number;
   recordAvailable?: boolean;
+  isPublic?: boolean;
   createdAt?: string;
   updatedAt?: string;
   publishedAt?: string;

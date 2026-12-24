@@ -6,6 +6,7 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { ModuleItem, ClassItem } from "@/types/module";
 import { getYoutubeThumbnail } from "@/utils/getYoutubeThumbnail";
+import { getYoutubeEmbedUrl } from "@/utils/youtube";
 
 interface Props {
   module: ModuleItem;
@@ -13,11 +14,21 @@ interface Props {
 
 const ClassCard: React.FC<{ cls: ClassItem }> = ({ cls }) => {
   const thumb = cls.videoUrl ? getYoutubeThumbnail(cls.videoUrl) : "";
+  const embedUrl = cls.videoUrl ? getYoutubeEmbedUrl(cls.videoUrl) : null;
 
   return (
     <div className="flex items-center gap-3 p-2 rounded-md hover:bg-gray-50 transition">
       <div className="relative w-28 h-16 flex-shrink-0 rounded-md overflow-hidden bg-gray-100">
-        {thumb ? (
+        {embedUrl ? (
+          <iframe
+            src={embedUrl}
+            title={cls.title || "Class video"}
+            className="absolute inset-0 h-full w-full"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen
+          />
+        ) : thumb ? (
           <Image
             src={thumb}
             alt={cls.title || "class thumbnail"}
@@ -34,6 +45,11 @@ const ClassCard: React.FC<{ cls: ClassItem }> = ({ cls }) => {
             Recorded
           </span>
         )}
+        {typeof cls.isPublic === "boolean" && (
+          <span className="absolute bottom-1 right-1 bg-black/70 text-white text-[10px] px-2 py-0.5 rounded">
+            {cls.isPublic ? "Preview" : "Student"}
+          </span>
+        )}
       </div>
 
       <div className="flex-1 min-w-0">
@@ -43,8 +59,8 @@ const ClassCard: React.FC<{ cls: ClassItem }> = ({ cls }) => {
         </div>
 
         <div className="mt-1 flex items-center gap-3 text-xs">
-          {cls.videoUrl ? (
-            <Link href={cls.videoUrl} target="_blank" className="text-blue-600 underline">Watch</Link>
+          {embedUrl ? (
+            <span className="text-green-700">Video preview above</span>
           ) : (
             <span className="text-gray-400">No video</span>
           )}

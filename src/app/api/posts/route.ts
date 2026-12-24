@@ -14,7 +14,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const auth = await requireRole(["social_media_manager"]);
+  const auth = await requireRole(["social_media_manager", "admin"]);
   if (auth.response) return auth.response;
   try {
     const { body, response } = await readJsonObject(request);

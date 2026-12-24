@@ -5,12 +5,7 @@ import { UserModel } from "@/lib/models";
 import { readJsonObject } from "@/lib/api-auth";
 import type { Role } from "@/types/user";
 
-const availableRoles: Role[] = [
-  "normal_user",
-  "student",
-  "developer",
-  "social_media_manager",
-];
+const availableRoles: Role[] = ["normal_user", "student"];
 
 export async function POST(request: Request) {
   try {
@@ -30,16 +25,19 @@ export async function POST(request: Request) {
     if (password.length < 8 || password.length > 128) {
       return NextResponse.json({ error: "Password must be between 8 and 128 characters" }, { status: 400 });
     }
-    if (!availableRoles.includes(requestedRole as Role)) {
-      return NextResponse.json({ error: "Invalid role" }, { status: 400 });
-    }
-
     const role = requestedRole as Role;
-    if (role === "developer" || role === "social_media_manager") {
+    if (
+      requestedRole === "developer" ||
+      requestedRole === "social_media_manager" ||
+      requestedRole === "admin"
+    ) {
       return NextResponse.json(
         { error: "Staff roles can only be assigned by an administrator" },
         { status: 403 }
       );
+    }
+    if (!availableRoles.includes(role)) {
+      return NextResponse.json({ error: "Invalid role" }, { status: 400 });
     }
 
     await connectToDatabase();

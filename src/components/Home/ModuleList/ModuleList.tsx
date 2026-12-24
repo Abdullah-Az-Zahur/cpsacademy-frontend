@@ -12,9 +12,11 @@ const ModuleList: React.FC = () => {
   const [selectedCourse, setSelectedCourse] = useState<string>("all");
   const [loading, setLoading] = useState(true);
   const { user } = useAuth();
+  const [lockedCount, setLockedCount] = useState(0);
 
   type ApiCollection<T> = {
     data: T[];
+    lockedCount?: number;
     meta?: unknown;
   };
 
@@ -27,6 +29,7 @@ const ModuleList: React.FC = () => {
 
         const json = (await res.json()) as ApiCollection<ModuleItem>;
         const items: ModuleItem[] = Array.isArray(json.data) ? json.data : [];
+        setLockedCount(json.lockedCount ?? 0);
 
         items.sort(
           (a, b) =>
@@ -66,27 +69,8 @@ const ModuleList: React.FC = () => {
     return modules.filter((m) => m.course?.title === selectedCourse);
   }, [modules, selectedCourse]);
 
-  const isDeveloper = !!user && user.role === "developer";
-
   if (loading)
     return <div className="text-center py-12">Loading modules...</div>;
-
-  if (!user || !isDeveloper) {
-    return (
-      <div className="text-center py-12">
-        <p className="text-lg font-medium mb-4">
-          Please login as a <span className="font-bold">developer</span> to view
-          modules.
-        </p>
-        <Link
-          href="/login"
-          className="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition"
-        >
-          Login
-        </Link>
-      </div>
-    );
-  }
 
   if (modules.length === 0) {
     return (
@@ -125,8 +109,20 @@ const ModuleList: React.FC = () => {
         All Modules
       </h3>
       <p className="text-muted-foreground text-center mb-8">
-        Manage modules and inspect classes inside each module
+        Explore course modules and watch public class previews.
       </p>
+      {lockedCount > 0 && user?.role !== "student" && user?.role !== "developer" && user?.role !== "admin" && (
+        <div className="mb-8 rounded-lg bg-blue-50 p-5 text-center">
+          <p className="font-medium">{lockedCount} full class{lockedCount === 1 ? "" : "es"} are available to students.</p>
+          {user ? (
+            <p className="mt-2 text-sm">Ask an admin to assign the Student role for full access.</p>
+          ) : (
+            <Link href="/signup" className="mt-2 inline-block text-blue-700 underline">
+              Sign up and choose Student
+            </Link>
+          )}
+        </div>
+      )}
 
       <CategoryFilter
         categories={allCourses}

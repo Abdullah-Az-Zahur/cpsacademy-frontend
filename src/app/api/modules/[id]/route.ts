@@ -1,19 +1,28 @@
 import { isValidObjectId } from "mongoose";
 import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
-import { ClassModel, ModuleModel } from "@/lib/models";
+import { ClassModel, CourseModel, ModuleModel } from "@/lib/models";
 import { errorResponse, readJsonObject, requireRole, serialize } from "@/lib/api-auth";
 
 type Context = { params: Promise<{ id: string }> };
 
 export async function PATCH(request: Request, { params }: Context) {
-  const auth = await requireRole(["developer"]);
+  const auth = await requireRole(["developer", "admin"]);
   if (auth.response) return auth.response;
   try {
     const { id } = await params;
     if (!isValidObjectId(id)) return NextResponse.json({ error: "Invalid module id" }, { status: 400 });
     const { body, response } = await readJsonObject(request);
     if (response || !body) return response!;
+    if (typeof body.title === "string" && !body.title.trim()) {
+      return NextResponse.json({ error: "Module title cannot be empty" }, { status: 400 });
+    }
+    if (typeof body.course === "string") {
+      await connectToDatabase();
+      if (!(await CourseModel.exists({ _id: body.course }))) {
+        return NextResponse.json({ error: "Course not found" }, { status: 404 });
+      }
+    }
     const updates = Object.fromEntries(
       ["title", "description", "course"]
         .filter((key) => key in body)
@@ -29,7 +38,7 @@ export async function PATCH(request: Request, { params }: Context) {
 }
 
 export async function DELETE(_request: Request, { params }: Context) {
-  const auth = await requireRole(["developer"]);
+  const auth = await requireRole(["developer", "admin"]);
   if (auth.response) return auth.response;
   try {
     const { id } = await params;

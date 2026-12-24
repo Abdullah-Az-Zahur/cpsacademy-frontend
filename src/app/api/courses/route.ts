@@ -20,7 +20,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const auth = await requireRole(["developer"]);
+  const auth = await requireRole(["developer", "admin"]);
   if (auth.response) return auth.response;
   try {
     const { body, response } = await readJsonObject(request);

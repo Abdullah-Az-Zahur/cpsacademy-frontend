@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
-import { ClassModel, ModuleModel } from "@/lib/models";
-import { errorResponse, readJsonObject, requireRole, serialize } from "@/lib/api-auth";
+import { ClassModel, CourseModel, ModuleModel } from "@/lib/models";
+import { errorResponse, getCurrentUser, readJsonObject, requireRole, serialize } from "@/lib/api-auth";
 
 export async function GET() {
-  const auth = await requireRole(["developer"]);
-  if (auth.response) return auth.response;
   try {
+    const user = await getCurrentUser();
+    const hasFullAccess =
+      user && ["student", "developer", "admin"].includes(user.role);
     await connectToDatabase();
     const modules = await ModuleModel.find()
       .populate("course")
@@ -15,26 +16,35 @@ export async function GET() {
       .lean();
     const data = await Promise.all(
       modules.map(async (moduleRecord) => {
-        const classes = await ClassModel.find({ module: moduleRecord._id }).sort({ createdAt: -1 }).lean();
+        const classQuery = hasFullAccess
+          ? { module: moduleRecord._id }
+          : { module: moduleRecord._id, isPublic: true };
+        const classes = await ClassModel.find(classQuery).sort({ createdAt: -1 }).lean();
         return { ...serialize(moduleRecord), classes: serialize(classes) };
       })
     );
-    return NextResponse.json({ data });
+    const lockedCount = hasFullAccess
+      ? 0
+      : await ClassModel.countDocuments({ isPublic: { $ne: true } });
+    return NextResponse.json({ data, lockedCount });
   } catch (error: unknown) {
     return errorResponse(error);
   }
 }
 
 export async function POST(request: Request) {
-  const auth = await requireRole(["developer"]);
+  const auth = await requireRole(["developer", "admin"]);
   if (auth.response) return auth.response;
   try {
     const { body, response } = await readJsonObject(request);
     if (response || !body) return response!;
-    if (typeof body.title !== "string" || typeof body.course !== "string") {
+    if (typeof body.title !== "string" || !body.title.trim() || typeof body.course !== "string") {
       return NextResponse.json({ error: "title and course id are required" }, { status: 400 });
     }
     await connectToDatabase();
+    if (!(await CourseModel.exists({ _id: body.course }))) {
+      return NextResponse.json({ error: "Course not found" }, { status: 404 });
+    }
     const moduleRecord = await ModuleModel.create({
       title: body.title,
       description: body.description,

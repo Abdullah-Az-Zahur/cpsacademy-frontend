@@ -14,7 +14,7 @@ type CloudinaryUploadResponse = {
 };
 
 export async function POST(request: Request) {
-  const auth = await requireRole(["developer", "social_media_manager"]);
+  const auth = await requireRole(["developer", "social_media_manager", "admin"]);
   if (auth.response) return auth.response;
 
   const contentLength = Number(request.headers.get("content-length") ?? 0);

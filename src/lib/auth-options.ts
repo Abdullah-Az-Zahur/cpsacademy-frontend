@@ -1,6 +1,7 @@
 import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
+import { timingSafeEqual } from "node:crypto";
 import { connectToDatabase } from "@/lib/mongodb";
 import { UserModel } from "@/lib/models";
 import type { Role } from "@/types/user";
@@ -19,6 +20,39 @@ export const authOptions: NextAuthOptions = {
         if (!email || !password) return null;
 
         await connectToDatabase();
+        const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+        const adminPassword = process.env.ADMIN_PASSWORD;
+        if (adminEmail && email === adminEmail) {
+          if (!adminPassword || adminPassword.length < 12) return null;
+          const submitted = Buffer.from(password);
+          const configured = Buffer.from(adminPassword);
+          if (
+            submitted.length !== configured.length ||
+            !timingSafeEqual(submitted, configured)
+          ) {
+            return null;
+          }
+
+          const admin = await UserModel.findOneAndUpdate(
+            { email: adminEmail },
+            {
+              $set: {
+                username: "CPS Academy Admin",
+                passwordHash: await bcrypt.hash(adminPassword, 12),
+                role: "admin",
+              },
+            },
+            { upsert: true, new: true, runValidators: true }
+          ).lean();
+
+          return {
+            id: String(admin._id),
+            email: admin.email,
+            name: admin.username,
+            role: "admin",
+          };
+        }
+
         const user = await UserModel.findOne({ email })
           .select("+passwordHash")
           .lean();
