@@ -13,6 +13,9 @@ Responsive Next.js learning platform with a MongoDB-backed API, role-based acces
    | `MONGODB_URI` | MongoDB connection string for the application database |
    | `NEXTAUTH_URL` | Application origin; use `http://localhost:3000` locally |
    | `NEXTAUTH_SECRET` | Random secret used to sign secure authentication cookies |
+   | `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name for server-side image uploads |
+   | `CLOUDINARY_API_KEY` | Cloudinary API key |
+   | `CLOUDINARY_API_SECRET` | Cloudinary API secret; keep it server-only |
 
    Generate a secret with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
 4. Run `npm run dev`, then open `http://localhost:3000`.
@@ -51,9 +54,10 @@ All endpoints are same-origin Next.js route handlers and use JSON. Collection re
 | `/api/classes/:id` | Developer | `PATCH`, `DELETE` |
 | `/api/posts` | Public read; social media manager write | `GET`, social media manager `POST` |
 | `/api/posts/:id` | Social media manager | `PATCH`, `DELETE` |
+| `/api/upload` | Developer or social media manager | `POST` multipart form with `file` |
 | `/api/health` | Public | `GET` |
 
-Create content using the collection `POST` endpoints after signing in with the required role. Course fields include `title`, unique `slug`, `level`, `shortDescription`, and `coverImage`; modules reference a course ObjectId; classes reference a module ObjectId. Posts accept a `title`, rich-text `content` blocks, and an optional public `imageUrl`. Uploaded files are not stored by this backend; use an image hosting service and provide its public URL.
+Create content using the collection `POST` endpoints after signing in with the required role. Course fields include `title`, unique `slug`, `level`, `shortDescription`, and `coverImage`; modules reference a course ObjectId; classes reference a module ObjectId. Posts accept a `title`, rich-text `content` blocks, and an optional public `imageUrl`. The social post form can upload JPEG, PNG, WebP, and GIF images up to 5 MB to Cloudinary using a server-signed request. The API secret remains server-side; the upload preset is not needed for this signed flow.
 
 The database starts empty. Existing Strapi content must be exported/imported into the MongoDB collections before it appears in the application.
 
