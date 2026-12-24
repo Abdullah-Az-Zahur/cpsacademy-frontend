@@ -5,6 +5,7 @@ interface EventCardProps {
   location: string;
   description: string;
   image: string;
+  priority?: boolean;
 }
 
 const EventCard: React.FC<EventCardProps> = ({
@@ -12,6 +13,7 @@ const EventCard: React.FC<EventCardProps> = ({
   location,
   description,
   image,
+  priority = false,
 }) => {
   return (
     <div className="relative w-full aspect-[16/9] rounded-2xl  overflow-hidden">
@@ -20,8 +22,9 @@ const EventCard: React.FC<EventCardProps> = ({
         src={image}
         alt={location}
         fill
+        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
         className="object-cover"
-        priority
+        priority={priority}
       />
 
       {/* Dark overlay */}
