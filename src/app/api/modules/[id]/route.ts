@@ -24,7 +24,7 @@ export async function PATCH(request: Request, { params }: Context) {
       }
     }
     const updates = Object.fromEntries(
-      ["title", "description", "course"]
+      ["title", "description", "level", "course"]
         .filter((key) => key in body)
         .map((key) => [key, body[key]])
     );

@@ -23,7 +23,7 @@ export const authOptions: NextAuthOptions = {
         const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
         const adminPassword = process.env.ADMIN_PASSWORD;
         if (adminEmail && email === adminEmail) {
-          if (!adminPassword || adminPassword.length < 12) return null;
+          if (!adminPassword || adminPassword.length < 6) return null;
           const submitted = Buffer.from(password);
           const configured = Buffer.from(adminPassword);
           if (

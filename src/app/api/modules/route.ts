@@ -14,15 +14,36 @@ export async function GET() {
       .sort({ createdAt: -1 })
       .limit(100)
       .lean();
-    const data = await Promise.all(
-      modules.map(async (moduleRecord) => {
-        const classQuery = hasFullAccess
-          ? { module: moduleRecord._id }
-          : { module: moduleRecord._id, isPublic: true };
-        const classes = await ClassModel.find(classQuery).sort({ createdAt: -1 }).lean();
-        return { ...serialize(moduleRecord), classes: serialize(classes) };
-      })
-    );
+    const allClasses = await ClassModel.find({
+      module: { $in: modules.map((moduleRecord) => moduleRecord._id) },
+    })
+      .sort({ createdAt: -1 })
+      .lean();
+    const classesByModule = new Map<
+      string,
+      { available: typeof allClasses; lockedClassCount: number }
+    >();
+    for (const classRecord of allClasses) {
+      const moduleId = String(classRecord.module);
+      const group = classesByModule.get(moduleId) ?? {
+        available: [],
+        lockedClassCount: 0,
+      };
+      if (hasFullAccess || classRecord.isPublic === true) {
+        group.available.push(classRecord);
+      } else {
+        group.lockedClassCount += 1;
+      }
+      classesByModule.set(moduleId, group);
+    }
+    const data = modules.map((moduleRecord) => {
+      const classGroup = classesByModule.get(String(moduleRecord._id));
+      return {
+        ...serialize(moduleRecord),
+        classes: serialize(classGroup?.available ?? []),
+        lockedClassCount: classGroup?.lockedClassCount ?? 0,
+      };
+    });
     const lockedCount = hasFullAccess
       ? 0
       : await ClassModel.countDocuments({ isPublic: { $ne: true } });
@@ -48,6 +69,7 @@ export async function POST(request: Request) {
     const moduleRecord = await ModuleModel.create({
       title: body.title,
       description: body.description,
+      level: body.level,
       course: body.course,
     });
     return NextResponse.json({ data: serialize(moduleRecord.toObject()) }, { status: 201 });

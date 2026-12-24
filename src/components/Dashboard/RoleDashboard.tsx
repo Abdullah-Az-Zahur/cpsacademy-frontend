@@ -42,6 +42,12 @@ const CourseModuleManager = dynamic(
 const UserManagement = dynamic(
   () => import("@/components/Dashboard/AdminDashboard/UserManagement")
 );
+const PasswordResetRequests = dynamic(
+  () => import("@/components/Dashboard/AdminDashboard/PasswordResetRequests")
+);
+const AccessRequests = dynamic(
+  () => import("@/components/Dashboard/AdminDashboard/AccessRequests")
+);
 const PasswordSettings = dynamic(
   () => import("@/components/Dashboard/Account/PasswordSettings")
 );
@@ -83,6 +89,8 @@ const menus: Record<Role, MenuItemWithComponent[]> = {
   ],
   admin: [
     { id: "users", label: "Users & Roles", Component: UserManagement },
+    { id: "accessRequests", label: "Access Requests", Component: AccessRequests },
+    { id: "resetRequests", label: "Password Requests", Component: PasswordResetRequests },
     { id: "content", label: "Courses & Modules", Component: CourseModuleManager },
     { id: "classes", label: "Manage Classes", Component: ClassManager },
     { id: "createPost", label: "Create Post", Component: CreatePost },

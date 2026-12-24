@@ -1,7 +1,7 @@
 // types/module.ts
 
 export interface ClassItem {
-  id: number;
+  id: string;
   documentId?: string;
   title?: string;
   videoUrl?: string;
@@ -14,7 +14,7 @@ export interface ClassItem {
 }
 
 export interface CourseRef {
-  id: number;
+  id: string;
   documentId?: string;
   title?: string;
   slug?: string;
@@ -25,13 +25,15 @@ export interface CourseRef {
 }
 
 export interface ModuleItem {
-  id: number;
+  id: string;
   documentId?: string;
   title?: string;
   description?: string;
+  level?: string;
   createdAt?: string;
   updatedAt?: string;
   publishedAt?: string;
   course?: CourseRef;
   classes?: ClassItem[];
+  lockedClassCount?: number;
 }

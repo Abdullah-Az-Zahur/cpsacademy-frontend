@@ -7,14 +7,14 @@ export interface MediaFormats {
 }
 
 export interface Media {
-  id: number;
-  name: string;
+  id?: string;
+  name?: string;
   url: string;
-  formats: MediaFormats;
+  formats?: MediaFormats;
 }
 
 export interface Module {
-  id: number;
+  id: string;
   documentId: string;
   title: string;
   description?: string;
@@ -22,14 +22,16 @@ export interface Module {
 }
 
 export interface CourseItem {
-  id: number;
-  documentId: string;
+  id: string;
+  documentId?: string;
   title?: string;
   slug?: string;
   level?: string;
   createdAt?: string;
   updatedAt?: string;
-  shortDescription?: { type: string; children: { type: string; text: string }[] }[];
+  shortDescription?:
+    | string
+    | { type?: string; children?: { type?: string; text?: string }[] }[];
   coverImage?: Media;
   modules?: Module[];
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-type ModuleOption = { id: string; title: string };
+type ModuleOption = { id: string; title: string; course?: { title: string } };
 type ClassRecord = {
   id: string;
   title: string;
@@ -25,6 +25,11 @@ export default function ClassManager() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
+  const moduleGroups = modules.reduce<Record<string, ModuleOption[]>>((groups, item) => {
+    const group = item.course?.title ?? "Other modules";
+    (groups[group] ??= []).push(item);
+    return groups;
+  }, {});
 
   async function loadContent() {
     setLoading(true);
@@ -62,7 +67,7 @@ export default function ClassManager() {
     setEditingId(classRecord.id);
     setTitle(classRecord.title);
     setVideoUrl(classRecord.videoUrl ?? "");
-    setDuration(classRecord.duration ? String(classRecord.duration) : "");
+    setDuration(typeof classRecord.duration === "number" ? String(classRecord.duration) : "");
     setModuleId(classRecord.module?.id ?? "");
     setIsPublic(classRecord.isPublic === true);
     setMessage("");
@@ -163,8 +168,12 @@ export default function ClassManager() {
             className="rounded border p-2"
           >
             <option value="" disabled>Select a module</option>
-            {modules.map((item) => (
-              <option key={item.id} value={item.id}>{item.title}</option>
+            {Object.entries(moduleGroups).map(([courseTitle, courseModules]) => (
+              <optgroup key={courseTitle} label={courseTitle}>
+                {courseModules.map((item) => (
+                  <option key={item.id} value={item.id}>{item.title}</option>
+                ))}
+              </optgroup>
             ))}
           </select>
         </label>
@@ -173,7 +182,7 @@ export default function ClassManager() {
           <input
             type="number"
             min="0"
-            max="600"
+            max="1440"
             value={duration}
             onChange={(event) => setDuration(event.target.value)}
             className="rounded border p-2"
@@ -223,6 +232,7 @@ export default function ClassManager() {
                 <h4 className="font-medium">{classRecord.title}</h4>
                 <p className="text-sm text-gray-500">
                   {classRecord.module?.title ?? "Module"} · {classRecord.isPublic ? "Public preview" : "Student access"}
+                  {typeof classRecord.duration === "number" ? ` · ${classRecord.duration} min` : ""}
                 </p>
               </div>
               <div className="flex gap-2">

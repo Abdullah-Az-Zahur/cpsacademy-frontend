@@ -19,7 +19,7 @@ export default function PasswordSettings() {
         body: JSON.stringify({ currentPassword, newPassword }),
       });
       const result = (await response.json()) as { error?: string };
-      if (!response.ok) throw new Error(result.error || "Could not change password");
+        if (!response.ok) throw new Error(result.error || "Could not change password");
       setCurrentPassword("");
       setNewPassword("");
       setMessage("Password updated successfully.");
@@ -49,11 +49,11 @@ export default function PasswordSettings() {
           />
         </label>
         <label className="grid gap-1 text-sm">
-          New password (at least 8 characters)
+          New password (at least 6 characters)
           <input
             type="password"
             autoComplete="new-password"
-            minLength={8}
+            minLength={6}
             maxLength={128}
             required
             value={newPassword}

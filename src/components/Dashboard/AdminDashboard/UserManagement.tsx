@@ -66,8 +66,8 @@ export default function UserManagement() {
 
   async function resetPassword(userId: string) {
     const password = passwords[userId] ?? "";
-    if (password.length < 8) {
-      setMessage("Temporary password must be at least 8 characters.");
+    if (password.length < 6) {
+      setMessage("Temporary password must be at least 6 characters.");
       return;
     }
     setBusyUser(userId);
@@ -133,7 +133,7 @@ export default function UserManagement() {
                 <input
                   type="password"
                   autoComplete="new-password"
-                  minLength={8}
+                  minLength={6}
                   maxLength={128}
                   required
                   value={passwords[user.id] ?? ""}

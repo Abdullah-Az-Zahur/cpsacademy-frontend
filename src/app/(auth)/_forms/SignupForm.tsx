@@ -14,10 +14,13 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 const ROLE_OPTIONS = [
   { label: "Normal User", value: "normal_user" },
   { label: "Student", value: "student" },
+  { label: "Developer (admin approval required)", value: "developer" },
+  { label: "Social Media Manager (admin approval required)", value: "social_media_manager" },
 ];
 
 function SignupForm() {
@@ -28,17 +31,19 @@ function SignupForm() {
   const [roleType, setRoleType] = useState(ROLE_OPTIONS[0].value);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    setInfo(null);
 
     if (!email || !password) {
       setError("Email and password are required.");
       return;
     }
-    if (password.length < 8) {
-      setError("Password must be at least 8 characters.");
+    if (password.length < 6) {
+      setError("Password must be at least 6 characters.");
       return;
     }
     const safeUsername = username.trim() || email.split("@")[0];
@@ -56,7 +61,11 @@ function SignupForm() {
           role: roleType,
         }),
       });
-      const data = (await response.json()) as { error?: string };
+      const data = (await response.json()) as {
+        error?: string;
+        accessRequestPending?: boolean;
+        notificationSent?: boolean | null;
+      };
       if (!response.ok) throw new Error(data.error || "Registration failed.");
 
       const result = await signIn("credentials", {
@@ -66,7 +75,15 @@ function SignupForm() {
       });
 
       if (!result?.ok) throw new Error("Account created. Please sign in.");
-      router.push("/dashboard");
+      if (data.accessRequestPending) {
+        setInfo(
+          data.notificationSent
+            ? "Account created with normal-user access. Your staff-role request was emailed to the admin for approval."
+            : "Account created with normal-user access. Your role request is saved for admin review, but its email notification could not be sent."
+        );
+      } else {
+        router.push("/dashboard");
+      }
     } catch (err: unknown) {
       if (err instanceof Error) {
         setError(err.message);
@@ -100,6 +117,14 @@ function SignupForm() {
                 <AlertDescription>{error}</AlertDescription>
               </Alert>
             )}
+            {info && (
+              <div role="status" className="rounded-md bg-green-50 p-3 text-sm text-green-800">
+                <p>{info}</p>
+                <Link href="/dashboard" className="mt-2 inline-block font-semibold underline">
+                  Open dashboard
+                </Link>
+              </div>
+            )}
 
             <div className="grid gap-2">
               <Label htmlFor="userName"> Username</Label>
@@ -129,6 +154,8 @@ function SignupForm() {
               <Input
                 id="password"
                 type="password"
+                minLength={6}
+                maxLength={128}
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -151,7 +178,7 @@ function SignupForm() {
                 ))}
               </select>
               <p className="text-xs text-gray-500">
-                Staff roles are assigned by an administrator.
+                Staff role requests are reviewed by an administrator. Until approval, your account has normal-user access.
               </p>
             </div>
           </CardContent>

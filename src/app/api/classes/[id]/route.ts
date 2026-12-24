@@ -26,9 +26,9 @@ export async function PATCH(request: Request, { params }: Context) {
     }
     if (
       typeof body.duration !== "undefined" &&
-      (typeof body.duration !== "number" || !Number.isFinite(body.duration) || body.duration < 0 || body.duration > 600)
+      (typeof body.duration !== "number" || !Number.isFinite(body.duration) || body.duration < 0 || body.duration > 1440)
     ) {
-      return NextResponse.json({ error: "Duration must be between 0 and 600 minutes" }, { status: 400 });
+      return NextResponse.json({ error: "Duration must be between 0 and 1440 minutes" }, { status: 400 });
     }
     if (typeof body.recordAvailable !== "undefined" && typeof body.recordAvailable !== "boolean") {
       return NextResponse.json({ error: "recordAvailable must be true or false" }, { status: 400 });
